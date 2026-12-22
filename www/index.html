@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лабораторная работа №2</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/form.css">
+</head>
+<body>
+<table id="layout">
+    <!-- Header -->
+    <tr>
+        <td colspan="2" id="header">
+            <span class="header-item">ФИО: Арианто Афифах Зулфа</span>
+            <span class="header-item">Группа: P3231</span>
+            <span class="header-item">Вариант: 8177990</span>
+        </td>
+    </tr>
+
+    <!-- Graph and form -->
+    <tr>
+        <td class="panel" id="graph-cell">
+        <svg id="graph" width="400" height="400" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+            <!-- Shapes (R = 100px, center 150,150) -->
+            <!-- Quadrant I: quarter circle of radius R -->
+            <path class="area" d="M 150 150 L 150 50 A 100 100 0 0 1 250 150 Z"/>
+            <!-- Quadrant III: rectangle R/2 x R -->
+            <rect class="area" x="100" y="150" width="50" height="100"/>
+            <!-- Quadrant IV: triangle with legs R/2 -->
+            <polygon class="area" points="150,150 200,150 150,200"/>
+
+            <!-- Axes -->
+            <line class="axis" x1="0" y1="150" x2="295" y2="150"/>
+            <line class="axis" x1="150" y1="300" x2="150" y2="5"/>
+            <polygon class="axis-arrow" points="300,150 290,145 290,155"/>
+            <polygon class="axis-arrow" points="150,0 145,10 155,10"/>
+            <text class="axis-label" x="288" y="140">x</text>
+            <text class="axis-label" x="158" y="12">y</text>
+
+            <!-- X-axis ticks -->
+            <line class="tick" x1="50"  y1="146" x2="50"  y2="154"/>
+            <line class="tick" x1="100" y1="146" x2="100" y2="154"/>
+            <line class="tick" x1="200" y1="146" x2="200" y2="154"/>
+            <line class="tick" x1="250" y1="146" x2="250" y2="154"/>
+            <text class="tick-label" x="42"  y="140" data-k="-1" data-text="-R">-R</text>
+            <text class="tick-label" x="86"  y="140" data-k="-0.5" data-text="-R/2">-R/2</text>
+            <text class="tick-label" x="190" y="140" data-k="0.5" data-text="R/2">R/2</text>
+            <text class="tick-label" x="246" y="140" data-k="1" data-text="R">R</text>
+
+            <!-- Y-axis ticks -->
+            <line class="tick" x1="146" y1="50"  x2="154" y2="50"/>
+            <line class="tick" x1="146" y1="100" x2="154" y2="100"/>
+            <line class="tick" x1="146" y1="200" x2="154" y2="200"/>
+            <line class="tick" x1="146" y1="250" x2="154" y2="250"/>
+            <text class="tick-label" x="158" y="54" data-k="1" data-text="R">R</text>
+            <text class="tick-label" x="158" y="104" data-k="0.5" data-text="R/2">R/2</text>
+            <text class="tick-label" x="158" y="204" data-k="-0.5" data-text="-R/2">-R/2</text>
+            <text class="tick-label" x="158" y="254" data-k="-1" data-text="-R">-R</text>
+
+            <!-- Result points are drawn here by JavaScript -->
+            <g id="points"></g>
+        </svg>
+        </td>
+        <td class="panel" id="form-cell">
+            <form id="point-form" method="GET" action="/fcgi-bin/server.jar" novalidate>
+                <table class="form-table">
+                    <tr>
+                        <td class="label">X:</td>
+                        <td class="checkbox-group">
+                            <label><input type="checkbox" name="x" value="-2">-2</label>
+                            <label><input type="checkbox" name="x" value="-1.5">-1.5</label>
+                            <label><input type="checkbox" name="x" value="-1">-1</label>
+                            <label><input type="checkbox" name="x" value="-0.5">-0.5</label>
+                            <label><input type="checkbox" name="x" value="0">0</label>
+                            <label><input type="checkbox" name="x" value="0.5">0.5</label>
+                            <label><input type="checkbox" name="x" value="1">1</label>
+                            <label><input type="checkbox" name="x" value="1.5">1.5</label>
+                            <label><input type="checkbox" name="x" value="2">2</label>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">Y:</td>
+                        <td>
+                            <input type="text" id="y-input" name="y" autocomplete="off"
+                                   placeholder="число от -5 до 5">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">R:</td>
+                        <td>
+                            <input type="text" id="r-input" name="r" autocomplete="off"
+                                   placeholder="число от 2 до 5">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" id="error" class="error"></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            <button type="submit" id="submit-btn">Проверить</button>
+                            <button type="reset" id="reset-btn">Сбросить</button>
+                        </td>
+                    </tr>
+                </table>
+            </form>
+        </td>
+    </tr>
+
+    <!-- Results table -->
+    <tr>
+        <td colspan="2" class="panel">
+            <table id="results">
+                <thead>
+                <tr>
+                    <th>X</th>
+                    <th>Y</th>
+                    <th>R</th>
+                    <th>Результат</th>
+                    <th>Текущее время</th>
+                    <th>Время работы скрипта (мкс)</th>
+                </tr>
+                </thead>
+                <tbody id="results-body"></tbody>
+            </table>
+        </td>
+    </tr>
+</table>
+
+<script src="js/main.js"></script>
+</body>
+</html>
